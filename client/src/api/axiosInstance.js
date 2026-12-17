@@ -1,7 +1,7 @@
 import axios from "axios"
 
 
-const axiosInstance = axios.create(
+const api = axios.create(
     {
         baseURL: "http://localhost:3000/api",
         withCredentials: true
@@ -9,4 +9,4 @@ const axiosInstance = axios.create(
 )
 
 
-export default axiosInstance
+export default api
