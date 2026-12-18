@@ -3,8 +3,211 @@ import noteModel from "../models/note.models.js";
 
 const createNote = (async (req, res) => {
 
-    
+    try {
+        const { title, content, tags, color } = req.body
+
+        const allowedTags = [
+            "work", "personal", "study", "ideas", "todo", "important",
+            "urgent", "finance", "health", "fitness", "shopping", "travel",
+            "projects", "meetings", "general"
+        ]
+
+        const allowedColors = [
+            "#FFFFFF", "#F28B82", "#FBBC04", "#FFF475", "#CCFF90",
+            "#A7FFEB", "#CBF0F8", "#AECBFA", "#D7AEFB", "#FDCFE8",
+            "#E6C9A8", "#E8EAED", "#FFD180", "#B9F6CA", "#FF8A80"
+        ]
+
+        if (
+            typeof title !== "string" || !title.trim() ||
+            typeof content !== "string" || !content.trim()
+        ) {
+            return res.status(400).json({
+                message: "Title and content are required"
+            })
+        }
+
+        if (
+            tags !== undefined &&
+            (!Array.isArray(tags) ||
+                tags.some(tag => typeof tag !== "string" || !allowedTags.includes(tag)))
+        ) {
+            return res.status(400).json({
+                message: "Tags must be an array of valid tags"
+            })
+        }
+
+        if (
+            color !== undefined &&
+            (typeof color !== "string" || !allowedColors.includes(color.toUpperCase()))
+        ) {
+            return res.status(400).json({
+                message: "Invalid note color"
+            })
+        }
+
+        const note = await noteModel.create({
+            user: req.user._id,
+            title,
+            content,
+            tags,
+            color
+        })
+
+        return res.status(201).json({ message: "Note created successfully", note })
+
+    } catch (error) {
+        console.error("Error creating note:", error)
+        return res.status(500).json({ message: "Error creating note" })
+    }
+
 })
 
 
-export default { createNote }
+const listNote = (async (req, res) => {
+
+    try {
+
+        const notes = await noteModel.find({ user: req.user._id })
+
+        return res.status(200).json({
+            message: "Note fetched sucessfully",
+            notes
+        })
+
+    }
+    catch (error) {
+        console.error("Error fetching notes:", error)
+        return res.status(500).json({
+            message: "Error fetching notes"
+        })
+    }
+
+})
+
+
+const updateNote = (async (req, res) => {
+
+    try {
+        const noteId = req.params.id
+        const { title, content, tags, color, isPinned, isArchived } = req.body
+
+        const allowedTags = [
+            "work", "personal", "study", "ideas", "todo", "important",
+            "urgent", "finance", "health", "fitness", "shopping", "travel",
+            "projects", "meetings", "general"
+        ]
+
+        const allowedColors = [
+            "#FFFFFF", "#F28B82", "#FBBC04", "#FFF475", "#CCFF90",
+            "#A7FFEB", "#CBF0F8", "#AECBFA", "#D7AEFB", "#FDCFE8",
+            "#E6C9A8", "#E8EAED", "#FFD180", "#B9F6CA", "#FF8A80"
+        ]
+
+        if (
+            typeof title !== "string" || !title.trim() ||
+            typeof content !== "string" || !content.trim()
+        ) {
+            return res.status(400).json({
+                message: "Title and content are required"
+            })
+        }
+
+        if (
+            !Array.isArray(tags) ||
+            tags.some(tag => typeof tag !== "string" || !allowedTags.includes(tag))
+        ) {
+            return res.status(400).json({
+                message: "Tags must be an array of valid tags"
+            })
+        }
+
+        if (
+            typeof color !== "string" ||
+            !allowedColors.includes(color.toUpperCase())
+        ) {
+            return res.status(400).json({
+                message: "Invalid note color"
+            })
+        }
+
+        if (typeof isPinned !== "boolean" || typeof isArchived !== "boolean") {
+            return res.status(400).json({
+                message: "isPinned and isArchived must be boolean values"
+            })
+        }
+
+        const updatedNote = await noteModel.findOneAndUpdate(
+            {
+                _id: noteId,
+                user: req.user._id
+            },
+            {
+                title,
+                content,
+                tags,
+                color,
+                isPinned,
+                isArchived
+            },
+            {
+                returnDocument: "after",
+                runValidators: true
+            }
+        )
+
+        if (!updatedNote) {
+            return res.status(404).json({ message: "Note not found" })
+        }
+
+        return res.status(200).json({
+            message: "Note updated successfully",
+            note: updatedNote,
+        })
+
+    }
+
+    catch (error) {
+        console.error("Error updating note:", error)
+
+        return res.status(500).json({
+            message: "Error updating note"
+        })
+    }
+
+})
+
+const deleteNote = (async (req, res) => {
+
+    try {
+        const noteId = req.params.id
+
+        const deletedNote = await noteModel.findOneAndDelete(
+            {
+                _id: noteId,
+                user: req.user._id
+            }
+        )
+        if (!deletedNote) {
+            return res.status(404).json({ message: "Note not found" })
+        }
+
+        return res.status(200).json({ message: "Note deleted successfully" })
+
+    }
+
+    catch (error) {
+        console.error("Error deleting note:", error)
+
+        if (error.name === "CastError") {
+            return res.status(400).json({ message: "Invalid note ID" })
+        }
+
+        return res.status(500).json({ message: "Error deleting note" })
+    }
+
+})
+
+
+
+export default { createNote, listNote, updateNote, deleteNote }
