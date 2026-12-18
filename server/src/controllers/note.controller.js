@@ -68,7 +68,7 @@ const listNote = (async (req, res) => {
 
     try {
 
-        const notes = await noteModel.find({ user: req.user._id })
+        const notes = await noteModel.find({ user: req.user._id, isArchived: false })
 
         return res.status(200).json({
             message: "Note fetched sucessfully",
@@ -237,5 +237,88 @@ const getNoteById = async (req, res) => {
 }
 
 
+const pinTheNote = async (req, res) => {
+    try {
+        const note = await noteModel.findOneAndUpdate(
+            {
+                _id: req.params.id,
+                user: req.user._id
+            },
+            { isPinned: true },
+            { returnDocument: "after", runValidators: true }
+        )
 
-export default { createNote, listNote, updateNote, deleteNote, getNoteById }
+        if (!note) {
+            return res.status(404).json({ message: "Note not found" })
+        }
+
+        return res.status(200).json({
+            message: "Note pinned successfully",
+            note
+        })
+    } catch (error) {
+        console.error("Error pinning note:", error)
+
+        if (error.name === "CastError") {
+            return res.status(400).json({ message: "Invalid note ID" })
+        }
+
+        return res.status(500).json({ message: "Error pinning note" })
+    }
+}
+
+
+const archiveTheNote = async (req, res) => {
+    try {
+        const note = await noteModel.findOneAndUpdate(
+            {
+                _id: req.params.id,
+                user: req.user._id
+            },
+            { isArchived: true },
+            { returnDocument: "after", runValidators: true }
+        )
+
+        if (!note) {
+            return res.status(404).json({ message: "Note not found" })
+        }
+
+        return res.status(200).json({
+            message: "Note archived successfully",
+            note
+        })
+    } catch (error) {
+        console.error("Error archiving note:", error)
+
+        if (error.name === "CastError") {
+            return res.status(400).json({ message: "Invalid note ID" })
+        }
+
+        return res.status(500).json({ message: "Error archiving note" })
+    }
+}
+
+
+const archivedNote = (async (req, res) => {
+
+    try {
+
+        const notes = await noteModel.find({ user: req.user._id, isArchived: true })
+
+        return res.status(200).json({
+            message: "Note fetched sucessfully",
+            notes
+        })
+
+    }
+    catch (error) {
+        console.error("Error fetching notes:", error)
+        return res.status(500).json({
+            message: "Error fetching notes"
+        })
+    }
+
+})
+
+
+export default { createNote, listNote, updateNote, deleteNote, getNoteById, pinTheNote, archiveTheNote, archivedNote }

@@ -10,5 +10,10 @@ router.put("/update/:id", authMiddleware.protect, noteController.updateNote)
 router.delete("/delete/:id", authMiddleware.protect, noteController.deleteNote)
 router.get("/list/:id", authMiddleware.protect, noteController.getNoteById)
 
+router.patch("/pin/:id", authMiddleware.protect, noteController.pinTheNote)
+router.patch("/archive/:id", authMiddleware.protect, noteController.archiveTheNote)
+
+router.get("/archived", authMiddleware.protect, noteController.archivedNote)
+
 
 export default router
