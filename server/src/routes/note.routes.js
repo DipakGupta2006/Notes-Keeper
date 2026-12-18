@@ -16,4 +16,6 @@ router.patch("/archive/:id", authMiddleware.protect, noteController.archiveTheNo
 router.get("/archived", authMiddleware.protect, noteController.archivedNote)
 
 
+router.get("/search", authMiddleware.protect, noteController.searchNote)
+
 export default router

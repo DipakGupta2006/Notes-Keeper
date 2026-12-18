@@ -239,62 +239,62 @@ const getNoteById = async (req, res) => {
 
 const pinTheNote = async (req, res) => {
     try {
-        const note = await noteModel.findOneAndUpdate(
-            {
-                _id: req.params.id,
-                user: req.user._id
-            },
-            { isPinned: true },
-            { returnDocument: "after", runValidators: true }
-        )
+        const note = await noteModel.findOne({
+            _id: req.params.id,
+            user: req.user._id
+        })
 
         if (!note) {
             return res.status(404).json({ message: "Note not found" })
         }
 
+        note.isPinned = !note.isPinned
+        await note.save()
+
         return res.status(200).json({
-            message: "Note pinned successfully",
+            message: note.isPinned ? "Note pinned successfully" : "Note unpinned successfully",
             note
         })
     } catch (error) {
-        console.error("Error pinning note:", error)
+        console.error("Error toggling note pin:", error)
 
         if (error.name === "CastError") {
             return res.status(400).json({ message: "Invalid note ID" })
         }
 
-        return res.status(500).json({ message: "Error pinning note" })
+        return res.status(500).json({ message: "Error updating note pin" })
     }
 }
 
 
 const archiveTheNote = async (req, res) => {
     try {
-        const note = await noteModel.findOneAndUpdate(
-            {
-                _id: req.params.id,
-                user: req.user._id
-            },
-            { isArchived: true },
-            { returnDocument: "after", runValidators: true }
-        )
+        const note = await noteModel.findOne({
+            _id: req.params.id,
+            user: req.user._id
+        })
 
         if (!note) {
             return res.status(404).json({ message: "Note not found" })
         }
 
+        note.isArchived = !note.isArchived
+        await note.save()
+
         return res.status(200).json({
-            message: "Note archived successfully",
+            message: note.isArchived
+                ? "Note archived successfully"
+                : "Note unarchived successfully",
             note
         })
     } catch (error) {
-        console.error("Error archiving note:", error)
+        console.error("Error toggling note archive:", error)
 
         if (error.name === "CastError") {
             return res.status(400).json({ message: "Invalid note ID" })
         }
 
-        return res.status(500).json({ message: "Error archiving note" })
+        return res.status(500).json({ message: "Error updating note archive" })
     }
 }
 
@@ -321,4 +321,45 @@ const archivedNote = (async (req, res) => {
 })
 
 
-export default { createNote, listNote, updateNote, deleteNote, getNoteById, pinTheNote, archiveTheNote, archivedNote }
+
+const searchNote = (async (req, res) => {
+
+    try {
+        const { searchTitle } = req.query
+
+        if (
+            typeof searchTitle !== "string" ||
+            !searchTitle.trim() ||
+            searchTitle.trim().length > 100
+        ) {
+            return res.status(400).json({
+                message: "Search title is required and must be 100 characters or fewer"
+            })
+        }
+
+        const escapedTitle = searchTitle.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+
+        const notes = await noteModel.find({
+            user: req.user._id,
+            title: { $regex: escapedTitle, $options: "i" }
+        })
+
+        return res.status(200).json({
+            message: "Search results fetched successfully",
+            notes
+        })
+
+    } catch (error) {
+        console.error("Error searching notes:", error)
+
+        return res.status(500).json({
+            message: "Error searching notes"
+        })
+    }
+
+})
+
+
+
+
+export default { createNote, listNote, updateNote, deleteNote, getNoteById, pinTheNote, archiveTheNote, archivedNote, searchNote }
