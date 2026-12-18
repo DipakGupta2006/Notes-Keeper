@@ -341,6 +341,7 @@ const searchNote = (async (req, res) => {
 
         const notes = await noteModel.find({
             user: req.user._id,
+            isArchived: false,
             title: { $regex: escapedTitle, $options: "i" }
         })
 
@@ -360,6 +361,154 @@ const searchNote = (async (req, res) => {
 })
 
 
+const filterNotesByTag = async (req, res) => {
+    try {
+        const { tag } = req.query
+        const allowedTags = [
+            "work", "personal", "study", "ideas", "todo", "important",
+            "urgent", "finance", "health", "fitness", "shopping", "travel",
+            "projects", "meetings", "general"
+        ]
+
+        if (typeof tag !== "string" || !allowedTags.includes(tag)) {
+            return res.status(400).json({ message: "Invalid tag" })
+        }
+
+        const notes = await noteModel.find({
+            user: req.user._id,
+            tags: tag,
+            isArchived: false
+        })
+
+        return res.status(200).json({ message: "Notes filtered successfully", notes })
+    } catch (error) {
+        console.error("Error filtering notes by tag:", error)
+        return res.status(500).json({ message: "Error filtering notes" })
+    }
+}
 
 
-export default { createNote, listNote, updateNote, deleteNote, getNoteById, pinTheNote, archiveTheNote, archivedNote, searchNote }
+const sortNotesBy = (async (req, res) => {
+    try {
+        const { sortBy } = req.query
+
+        const sortOptions = {
+            newest: { createdAt: -1 },
+            oldest: { createdAt: 1 },
+            recentlyUpdated: { updatedAt: -1 },
+            titleAZ: { title: 1 },
+            pinnedFirst: { isPinned: -1, updatedAt: -1 }
+        }
+
+        if (
+            typeof sortBy !== "string" ||
+            !Object.prototype.hasOwnProperty.call(sortOptions, sortBy)
+        ) {
+            return res.status(400).json({
+                message: "Invalid sort option"
+            })
+        }
+
+        const notes = await noteModel
+            .find({ user: req.user._id, isArchived: false })
+            .sort(sortOptions[sortBy])
+
+        return res.status(200).json({ notes })
+    }
+    catch (error) {
+        console.error("Error sorting notes:", error)
+
+        return res.status(500).json({
+            message: "Error sorting notes"
+        })
+    }
+
+})
+
+
+const searchArchivedNotes = async (req, res) => {
+    try {
+        const { searchTitle } = req.query
+
+        if (
+            typeof searchTitle !== "string" ||
+            !searchTitle.trim() ||
+            searchTitle.trim().length > 100
+        ) {
+            return res.status(400).json({
+                message: "Search title is required and must be 100 characters or fewer"
+            })
+        }
+
+        const escapedTitle = searchTitle.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+
+        const notes = await noteModel.find({
+            user: req.user._id,
+            isArchived: true,
+            title: { $regex: escapedTitle, $options: "i" }
+        })
+
+        return res.status(200).json({ message: "Archived search results fetched successfully", notes })
+    } catch (error) {
+        console.error("Error searching archived notes:", error)
+        return res.status(500).json({ message: "Error searching archived notes" })
+    }
+}
+
+const filterArchivedNotesByTag = async (req, res) => {
+    try {
+        const { tag } = req.query
+        const allowedTags = [
+            "work", "personal", "study", "ideas", "todo", "important",
+            "urgent", "finance", "health", "fitness", "shopping", "travel",
+            "projects", "meetings", "general"
+        ]
+
+        if (typeof tag !== "string" || !allowedTags.includes(tag)) {
+            return res.status(400).json({ message: "Invalid tag" })
+        }
+
+        const notes = await noteModel.find({
+            user: req.user._id,
+            isArchived: true,
+            tags: tag
+        })
+
+        return res.status(200).json({ message: "Archived notes filtered successfully", notes })
+    } catch (error) {
+        console.error("Error filtering archived notes:", error)
+        return res.status(500).json({ message: "Error filtering archived notes" })
+    }
+}
+
+const sortArchivedNotesBy = async (req, res) => {
+    try {
+        const { sortBy } = req.query
+        const sortOptions = {
+            newest: { createdAt: -1 },
+            oldest: { createdAt: 1 },
+            recentlyUpdated: { updatedAt: -1 },
+            titleAZ: { title: 1 },
+            pinnedFirst: { isPinned: -1, updatedAt: -1 }
+        }
+
+        if (
+            typeof sortBy !== "string" ||
+            !Object.prototype.hasOwnProperty.call(sortOptions, sortBy)
+        ) {
+            return res.status(400).json({ message: "Invalid sort option" })
+        }
+
+        const notes = await noteModel
+            .find({ user: req.user._id, isArchived: true })
+            .sort(sortOptions[sortBy])
+
+        return res.status(200).json({ message: "Archived notes sorted successfully", notes })
+    } catch (error) {
+        console.error("Error sorting archived notes:", error)
+        return res.status(500).json({ message: "Error sorting archived notes" })
+    }
+}
+
+
+export default { createNote, listNote, updateNote, deleteNote, getNoteById, pinTheNote, archiveTheNote, archivedNote, searchNote, filterNotesByTag, sortNotesBy, searchArchivedNotes, filterArchivedNotesByTag, sortArchivedNotesBy }

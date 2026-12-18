@@ -17,5 +17,11 @@ router.get("/archived", authMiddleware.protect, noteController.archivedNote)
 
 
 router.get("/search", authMiddleware.protect, noteController.searchNote)
+router.get("/tag", authMiddleware.protect, noteController.filterNotesByTag)
+router.get("/sort", authMiddleware.protect, noteController.sortNotesBy)
+
+router.get("/archived/search", authMiddleware.protect, noteController.searchArchivedNotes)
+router.get("/archived/tag", authMiddleware.protect, noteController.filterArchivedNotesByTag)
+router.get("/archived/sort", authMiddleware.protect, noteController.sortArchivedNotesBy)
 
 export default router
