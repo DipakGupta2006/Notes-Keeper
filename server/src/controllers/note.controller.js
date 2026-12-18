@@ -210,4 +210,32 @@ const deleteNote = (async (req, res) => {
 
 
 
-export default { createNote, listNote, updateNote, deleteNote }
+const getNoteById = async (req, res) => {
+    try {
+        const note = await noteModel.findOne({
+            _id: req.params.id,
+            user: req.user._id
+        })
+
+        if (!note) {
+            return res.status(404).json({ message: "Note not found" })
+        }
+
+        return res.status(200).json({
+            message: "Note fetched successfully",
+            note
+        })
+    } catch (error) {
+        console.error("Error fetching note:", error)
+
+        if (error.name === "CastError") {
+            return res.status(400).json({ message: "Invalid note ID" })
+        }
+
+        return res.status(500).json({ message: "Error fetching note" })
+    }
+}
+
+
+
+export default { createNote, listNote, updateNote, deleteNote, getNoteById }
