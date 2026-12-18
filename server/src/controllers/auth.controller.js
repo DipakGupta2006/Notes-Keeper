@@ -1,9 +1,9 @@
 import userModel from "../models/user.models.js";
+import noteModel from "../models/note.models.js";
 import config from "../config/config.js";
 import bcrypt from "bcryptjs"
 import jwt from "jsonwebtoken"
 import generateTokenUtils from "../utils/token.js"
-import userModel from "../models/user.models.js";
 
 
 const cookieBase = {
