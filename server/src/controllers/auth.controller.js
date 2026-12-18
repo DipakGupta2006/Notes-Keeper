@@ -3,7 +3,7 @@ import config from "../config/config.js";
 import bcrypt from "bcryptjs"
 import jwt from "jsonwebtoken"
 import generateTokenUtils from "../utils/token.js"
-
+import userModel from "../models/user.models.js";
 
 
 const cookieBase = {
@@ -136,14 +136,24 @@ const loginUser = (async (req, res) => {
 
 })
 
-const getMe = (async (req, res) => {
+const getMe = async (req, res) => {
+    try {
+        const totalNotes = await noteModel.countDocuments({
+            user: req.user._id
+        })
 
-    return res.status(200).json({
-        message: "Fetched",
-        user: req.user
-    })
-
-})
+        return res.status(200).json({
+            message: "Fetched",
+            user: req.user,
+            stats: { totalNotes }
+        })
+    } catch (error) {
+        console.error("Error fetching profile:", error)
+        return res.status(500).json({
+            message: "Error fetching profile"
+        })
+    }
+}
 
 
 const refreshToken = (async (req, res) => {

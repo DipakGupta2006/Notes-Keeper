@@ -4,6 +4,8 @@ import authMiddleware from "../middlewares/auth.middleware.js"
 
 const router = express.Router()
 
+router.get("/", authMiddleware.protect, noteController.dashboard)
+
 router.get("/list", authMiddleware.protect, noteController.listNote)
 router.post("/create", authMiddleware.protect , noteController.createNote)
 router.put("/update/:id", authMiddleware.protect, noteController.updateNote)

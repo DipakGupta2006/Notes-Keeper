@@ -511,4 +511,56 @@ const sortArchivedNotesBy = async (req, res) => {
 }
 
 
-export default { createNote, listNote, updateNote, deleteNote, getNoteById, pinTheNote, archiveTheNote, archivedNote, searchNote, filterNotesByTag, sortNotesBy, searchArchivedNotes, filterArchivedNotesByTag, sortArchivedNotesBy }
+const dashboard = async (req, res) => {
+    try {
+        const userId = req.user._id
+
+        const [
+            activeNotesCount,
+            pinnedNotesCount,
+            archivedNotesCount,
+            recentNotes
+        ] = await Promise.all([
+            noteModel.countDocuments({
+                user: userId,
+                isArchived: false
+            }),
+            noteModel.countDocuments({
+                user: userId,
+                isArchived: false,
+                isPinned: true
+            }),
+            noteModel.countDocuments({
+                user: userId,
+                isArchived: true
+            }),
+            noteModel.find({
+                user: userId,
+                isArchived: false
+            })
+                .sort({ updatedAt: -1 })
+                .limit(5)
+                .select("title content tags color isPinned updatedAt")
+                .lean()
+        ])
+
+        return res.status(200).json({
+            message: "Dashboard fetched successfully",
+            dashboard: {
+                activeNotesCount,
+                pinnedNotesCount,
+                archivedNotesCount,
+                recentNotes
+            }
+        })
+    } catch (error) {
+        console.error("Error fetching dashboard:", error)
+
+        return res.status(500).json({
+            message: "Error fetching dashboard"
+        })
+    }
+}
+
+
+export default { createNote, listNote, updateNote, deleteNote, getNoteById, pinTheNote, archiveTheNote, archivedNote, searchNote, filterNotesByTag, sortNotesBy, searchArchivedNotes, filterArchivedNotesByTag, sortArchivedNotesBy, dashboard }
