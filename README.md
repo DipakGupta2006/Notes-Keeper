@@ -78,10 +78,85 @@ Clean single-column mobile layout with a compact header, quick `+` button, colla
 
 ---
 
+## Project Structure
+
+```text
+Notes Keeper/
+├── client/                              # React + Vite frontend
+│   ├── public/
+│   │   └── favicon.svg                  # Notes Keeper browser tab icon
+│   ├── index.html                       # HTML entry point, title & Google Fonts
+│   ├── vercel.json                      # SPA rewrite rule for Vercel routing
+│   ├── vite.config.js                   # Vite & Tailwind CSS v4 plugin config
+│   └── src/
+│       ├── api/
+│       │   └── axiosInstance.js         # Axios client with API base URL & credentials
+│       ├── components/
+│       │   ├── AppNavbar.jsx            # Sticky navbar for logged-in pages (desktop + mobile)
+│       │   ├── PublicNavbar.jsx         # Sticky navbar for public pages
+│       │   ├── NoteCard.jsx             # Reusable color-coded note card with quick actions
+│       │   ├── ConfirmModal.jsx         # Custom modal for delete confirmation
+│       │   ├── LoadingScreen.jsx        # Branded full-screen loader for auth & lazy pages
+│       │   └── RouteProgressBar.jsx     # Top progress bar animation on route change
+│       ├── constants/
+│       │   └── notes.js                 # Shared 15 tags, 15 colors & sort options
+│       ├── context/
+│       │   ├── AuthContext.jsx          # User auth state & auto session restore
+│       │   └── ToastContext.jsx         # Global toast notifications (create/update/delete)
+│       ├── pages/
+│       │   ├── public/
+│       │   │   ├── Landing.jsx          # Hero, interactive preview, features & color palette
+│       │   │   ├── Login.jsx            # User sign-in page
+│       │   │   └── Register.jsx         # New account registration page
+│       │   └── user/
+│       │       ├── Dashboard.jsx        # Note stats & 5 most recently updated notes
+│       │       ├── List.jsx             # Active notes board (search, filter, sort, pin)
+│       │       ├── Create.jsx           # Create note form with live preview card
+│       │       ├── Edit.jsx             # Edit note form with pin/archive toggles & preview
+│       │       ├── Detail.jsx           # Full note view with copy, pin, archive & delete
+│       │       ├── Archive.jsx          # Archived notes board with restore & delete
+│       │       └── Profile.jsx          # User profile, join date & total notes count
+│       ├── App.jsx                      # Route definitions, lazy loading & page animations
+│       ├── index.css                    # Tailwind CSS import, theme tokens & animations
+│       └── main.jsx                     # React root render with Router, Auth & Toast providers
+│
+├── server/                              # Node.js + Express backend
+│   ├── server.js                        # Connects MongoDB & starts server (PORT env or 3000)
+│   └── src/
+│       ├── app.js                       # Express setup, CORS (CLIENT_URL), cookies & API routes
+│       ├── config/
+│       │   ├── config.js                # Loads & validates required .env variables
+│       │   └── db.js                    # MongoDB connection via Mongoose
+│       ├── controllers/
+│       │   ├── auth.controller.js       # Register, login, refresh token, logout & getMe logic
+│       │   └── note.controller.js       # Dashboard, CRUD, pin, archive, search, filter & sort
+│       ├── middlewares/
+│       │   └── auth.middleware.js       # Verifies Bearer JWT token & attaches req.user
+│       ├── models/
+│       │   ├── user.models.js           # Mongoose schema for users
+│       │   └── note.models.js           # Mongoose schema for notes (tags, colors, flags)
+│       ├── routes/
+│       │   ├── auth.routes.js           # /api/auth route endpoints
+│       │   └── note.routes.js           # /api/note route endpoints
+│       └── utils/
+│           └── token.js                 # Generates JWT access & refresh tokens
+│
+├── screenshots/                         # App screenshots displayed in README
+└── README.md                            # Project documentation
+```
+
+---
+
 ## Tech Stack
 
-- **Frontend (`client/`):** React 19, Vite 8, React Router v7, Tailwind CSS v4, Axios, Lucide React
-- **Backend (`server/`):** Node.js (ESM), Express 5, MongoDB, Mongoose 9, JWT, bcryptjs, cookie-parser, CORS, dotenv
+| Layer | Technologies Used |
+| --- | --- |
+| **Frontend** | React 19, Vite 8, React Router DOM v7, Tailwind CSS v4 (`@tailwindcss/vite`), Axios, Lucide React |
+| **Fonts & UI** | Google Fonts (`Plus Jakarta Sans` & `Inter`), responsive custom CSS animations |
+| **Backend** | Node.js (ES Modules), Express 5, MongoDB, Mongoose 9 |
+| **Auth & Security** | JSON Web Token (`jsonwebtoken`), `bcryptjs`, `cookie-parser` (`httpOnly` cookies), `cors` |
+| **Config & Tooling** | `dotenv`, ESLint 10 (`react-hooks`, `react-refresh`), `nodemon` (dev script) |
+| **Database & Hosting** | MongoDB Atlas (database), Render (backend API), Vercel (frontend SPA), Git & GitHub |
 
 ---
 
