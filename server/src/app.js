@@ -7,10 +7,15 @@ import noteRoutes from "./routes/note.routes.js"
 
 const app = express()
 
+const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
+    .split(",")
+    .map((origin) => origin.trim().replace(/\/+$/, ""))
+    .filter(Boolean)
+
 app.use(
     cors(
         {
-            origin: "http://localhost:5173",
+            origin: allowedOrigins,
             credentials: true
         }
     )

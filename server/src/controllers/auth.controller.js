@@ -6,10 +6,12 @@ import jwt from "jsonwebtoken"
 import generateTokenUtils from "../utils/token.js"
 
 
+const isProduction = process.env.NODE_ENV === "production"
+
 const cookieBase = {
     httpOnly: true,
-    secure: true,
-    sameSite: "strict",
+    secure: isProduction,
+    sameSite: isProduction ? "none" : "lax",
 }
 
 
