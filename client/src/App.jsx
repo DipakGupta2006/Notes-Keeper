@@ -8,6 +8,7 @@ import Create from './pages/user/Create'
 import List from './pages/user/List'
 import Archive from './pages/user/Archive'
 import Profile from './pages/user/Profile'
+import Edit from './pages/user/Edit'
 
 const App = () => {
   return (
@@ -21,8 +22,10 @@ const App = () => {
         <Route path="/dashboard" element={<Dashboard />}  />
         <Route path="/create" element={<Create />}  />
         <Route path="/list" element={<List />}  />
+        <Route path="/edit/:id" element={<Edit />}  />
         <Route path="/archive" element={<Archive />}  />
         <Route path="/profile" element={<Profile />}  />
+        
 
 
       </Routes>
