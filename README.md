@@ -2,6 +2,7 @@
 
 A clean, responsive full-stack **MERN** note-taking app to capture ideas, color-code notes, organize with tags, pin priorities, and archive what you're done with.
 
+**Live Demo:** [notes-keeper-gold.vercel.app](https://notes-keeper-gold.vercel.app)  
 **Repo:** [github.com/DipakGupta2006/Notes-Keeper](https://github.com/DipakGupta2006/Notes-Keeper)
 
 ---
