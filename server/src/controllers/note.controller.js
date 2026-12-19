@@ -1,4 +1,4 @@
-import noteModel from "../models/note.models.js";
+    import noteModel from "../models/note.models.js";
 
 
 const createNote = (async (req, res) => {
