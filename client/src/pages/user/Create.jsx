@@ -1,33 +1,44 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import AppNavbar from "../../components/AppNavbar";
-import api from "../../api/axiosInstance";
-import { useAuth } from "../../context/AuthContext";
+import { useState } from "react"
+import { Link, Navigate, useNavigate } from "react-router-dom"
+import {
+  AlertCircle,
+  ArrowLeft,
+  Check,
+  Loader2,
+  Palette,
+  Plus,
+  Tag,
+} from "lucide-react"
+import AppNavbar from "../../components/AppNavbar"
+import api from "../../api/axiosInstance"
+import { useAuth } from "../../context/AuthContext"
+import { useToast } from "../../context/ToastContext"
+import { getColorLabel, NOTE_COLORS, NOTE_TAGS } from "../../constants/notes"
 
 const Create = () => {
-  const navigate = useNavigate();
-  const { accessToken } = useAuth();
+  const navigate = useNavigate()
+  const { user, accessToken, loading: authLoading } = useAuth()
+  const { showToast } = useToast()
 
-  const [title, setTitle] = useState("");
-  const [content, setContent] = useState("");
-  const [tags, setTags] = useState([]);
-  const [color, setColor] = useState("#FFFFFF");
-  const [errorMessage, setErrorMessage] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [title, setTitle] = useState("")
+  const [content, setContent] = useState("")
+  const [tags, setTags] = useState([])
+  const [color, setColor] = useState("#FFFFFF")
+  const [errorMessage, setErrorMessage] = useState("")
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
-  const handleTag = (event) => {
-    const selectedTags = Array.from(
-      event.target.selectedOptions,
-      (option) => option.value,
-    );
-
-    setTags(selectedTags);
-  };
+  const toggleTag = (tagValue) => {
+    setTags((current) =>
+      current.includes(tagValue)
+        ? current.filter((item) => item !== tagValue)
+        : [...current, tagValue]
+    )
+  }
 
   const handleSubmit = async (event) => {
-    event.preventDefault();
-    setErrorMessage("");
-    setIsSubmitting(true);
+    event.preventDefault()
+    setErrorMessage("")
+    setIsSubmitting(true)
 
     try {
       await api.post(
@@ -35,120 +46,274 @@ const Create = () => {
         {
           title,
           content,
-          tags,
-          color: color || "#FFFFFF"
+          tags: tags.length > 0 ? tags : ["general"],
+          color: color || "#FFFFFF",
         },
         {
           headers: {
             Authorization: `Bearer ${accessToken}`,
           },
-        },
-      );
+        }
+      )
 
-      navigate("/list");
+      showToast("Note created successfully!", "success")
+      navigate("/list")
     } catch (error) {
-      setErrorMessage(
+      const msg =
         error.response?.data?.message ||
-          "Note create nahi ho paya. Dobara try karein.",
-      );
+        "Could not create note. Please try again."
+      setErrorMessage(msg)
+      showToast(msg, "error")
     } finally {
-      setIsSubmitting(false);
+      setIsSubmitting(false)
     }
-  };
+  }
+
+  if (authLoading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#FAF9F6] text-stone-600">
+        <p className="text-sm font-medium">Loading your workspace...</p>
+      </div>
+    )
+  }
+
+  if (!user) {
+    return <Navigate to="/login" replace />
+  }
+
+  const previewTags = tags.length > 0 ? tags : ["general"]
 
   return (
-    <div>
+    <div className="min-h-screen bg-[#FAF9F6] text-stone-900">
       <AppNavbar />
 
-      <main>
-        <h1>Create a note</h1>
-
-        {errorMessage && <p role="alert">{errorMessage}</p>}
-
-        <form onSubmit={handleSubmit}>
+      <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+        {/* Header */}
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <label htmlFor="title">Title</label>
-            <input
-              id="title"
-              name="title"
-              type="text"
-              value={title}
-              onChange={(event) => setTitle(event.target.value)}
-              required
-            />
-          </div>
-
-          <div>
-            <label htmlFor="content">Content</label>
-            <textarea
-              id="content"
-              name="content"
-              value={content}
-              onChange={(event) => setContent(event.target.value)}
-              required
-            />
-          </div>
-
-          <div>
-            <label htmlFor="tags">Tags</label>
-            <select
-              id="tags"
-              name="tags"
-              multiple
-              value={tags}
-              onChange={handleTag}
+            <Link
+              to="/list"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-stone-600 transition-colors hover:text-stone-900"
             >
-              <option value="work">Work</option>
-              <option value="personal">Personal</option>
-              <option value="study">Study</option>
-              <option value="ideas">Ideas</option>
-              <option value="todo">Todo</option>
-              <option value="important">Important</option>
-              <option value="urgent">Urgent</option>
-              <option value="finance">Finance</option>
-              <option value="health">Health</option>
-              <option value="fitness">Fitness</option>
-              <option value="shopping">Shopping</option>
-              <option value="travel">Travel</option>
-              <option value="projects">Projects</option>
-              <option value="meetings">Meetings</option>
-              <option value="general">General</option>
-            </select>
+              <ArrowLeft className="h-4 w-4" />
+              Back to notes
+            </Link>
+            <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-stone-900">
+              Create a note
+            </h1>
+            <p className="mt-1 text-sm text-stone-500">
+              Write your thought, pick a color, and tag it for easy sorting.
+            </p>
           </div>
+        </div>
 
-          <div>
-            <label htmlFor="color">Note color</label>
-            <select
-              id="color"
-              name="color"
-              value={color}
-              onChange={(event) => setColor(event.target.value)}
+        {errorMessage && (
+          <div
+            role="alert"
+            className="mt-6 flex items-start gap-2.5 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3.5 text-sm text-rose-800"
+          >
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+            <span>{errorMessage}</span>
+          </div>
+        )}
+
+        <div className="mt-7 grid items-start gap-6 lg:grid-cols-12">
+          {/* Form Card */}
+          <form
+            onSubmit={handleSubmit}
+            className="space-y-6 rounded-3xl border border-stone-200/80 bg-white p-6 shadow-xs sm:p-8 lg:col-span-7"
+          >
+            <div>
+              <label
+                htmlFor="title"
+                className="mb-1.5 block text-sm font-semibold text-stone-800"
+              >
+                Title
+              </label>
+              <input
+                id="title"
+                name="title"
+                type="text"
+                placeholder="Give your note a clear title..."
+                value={title}
+                onChange={(event) => setTitle(event.target.value)}
+                required
+                className="block h-12 w-full rounded-xl border border-stone-300 bg-stone-50/60 px-4 text-sm font-medium text-stone-900 placeholder:text-stone-400 transition-colors focus:border-stone-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-stone-900/10"
+              />
+            </div>
+
+            <div>
+              <div className="mb-1.5 flex items-center justify-between">
+                <label
+                  htmlFor="content"
+                  className="text-sm font-semibold text-stone-800"
+                >
+                  Content
+                </label>
+                <span className="text-xs text-stone-400">
+                  {content.length} chars
+                </span>
+              </div>
+              <textarea
+                id="content"
+                name="content"
+                rows={6}
+                placeholder="Start writing your note here..."
+                value={content}
+                onChange={(event) => setContent(event.target.value)}
+                required
+                className="block w-full resize-y rounded-xl border border-stone-300 bg-stone-50/60 p-4 text-sm leading-relaxed text-stone-900 placeholder:text-stone-400 transition-colors focus:border-stone-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-stone-900/10"
+              />
+            </div>
+
+            {/* Interactive Tag Chips */}
+            <div>
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-stone-800">
+                  <Tag className="h-4 w-4 text-stone-500" />
+                  Tags
+                </span>
+                <span className="text-xs text-stone-500">
+                  {tags.length > 0
+                    ? `${tags.length} selected`
+                    : "Defaults to General"}
+                </span>
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                {NOTE_TAGS.map((tag) => {
+                  const selected = tags.includes(tag.value)
+                  return (
+                    <button
+                      key={tag.value}
+                      type="button"
+                      onClick={() => toggleTag(tag.value)}
+                      aria-pressed={selected}
+                      className={`inline-flex cursor-pointer items-center gap-1 rounded-full border px-3 py-1.5 text-xs font-semibold transition-all ${
+                        selected
+                          ? "border-stone-900 bg-stone-900 text-white shadow-xs"
+                          : "border-stone-200 bg-stone-50 text-stone-700 hover:border-stone-300 hover:bg-stone-100"
+                      }`}
+                    >
+                      {selected && <Check className="h-3 w-3" strokeWidth={2.5} />}
+                      {tag.label}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+
+            {/* Visual Color Picker */}
+            <div>
+              <div className="mb-2.5 flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-stone-800">
+                  <Palette className="h-4 w-4 text-stone-500" />
+                  Note color
+                </span>
+                <span className="text-xs font-medium text-stone-500">
+                  {getColorLabel(color)}
+                </span>
+              </div>
+
+              <div className="flex flex-wrap gap-2.5">
+                {NOTE_COLORS.map((swatch) => {
+                  const isSelected =
+                    color.toUpperCase() === swatch.value.toUpperCase()
+                  return (
+                    <button
+                      key={swatch.value}
+                      type="button"
+                      onClick={() => setColor(swatch.value)}
+                      title={swatch.label}
+                      aria-label={`Select ${swatch.label} color`}
+                      aria-pressed={isSelected}
+                      style={{ backgroundColor: swatch.value }}
+                      className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border transition-all ${
+                        isSelected
+                          ? "scale-110 border-stone-900 ring-2 ring-stone-900/20"
+                          : "border-stone-300 hover:scale-105 hover:border-stone-500"
+                      }`}
+                    >
+                      {isSelected && (
+                        <Check className="h-4 w-4 text-stone-900" strokeWidth={2.5} />
+                      )}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+
+            {/* Submit Actions */}
+            <div className="flex flex-col-reverse gap-3 border-t border-stone-100 pt-5 sm:flex-row sm:justify-end">
+              <Link
+                to="/list"
+                className="inline-flex min-h-[46px] items-center justify-center rounded-xl border border-stone-300 bg-white px-5 text-sm font-semibold text-stone-700 transition-colors hover:bg-stone-100"
+              >
+                Cancel
+              </Link>
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="inline-flex min-h-[46px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-stone-900 px-6 text-sm font-semibold text-white shadow-sm transition-all hover:bg-stone-800 disabled:cursor-not-allowed disabled:opacity-65"
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Saving...
+                  </>
+                ) : (
+                  <>
+                    <Plus className="h-4 w-4" strokeWidth={2.4} />
+                    Create note
+                  </>
+                )}
+              </button>
+            </div>
+          </form>
+
+          {/* Live Preview */}
+          <aside className="lg:sticky lg:top-24 lg:col-span-5">
+            <p className="mb-2.5 text-xs font-bold uppercase tracking-wider text-stone-500">
+              Live preview
+            </p>
+            <div
+              style={{ backgroundColor: color || "#FFFFFF" }}
+              className="rounded-3xl border border-stone-900/10 p-6 text-stone-900 shadow-lg shadow-stone-900/5 transition-colors duration-200"
             >
-              <option value="#FFFFFF">White</option>
-              <option value="#F28B82">Coral Red</option>
-              <option value="#FBBC04">Warm Yellow</option>
-              <option value="#FFF475">Soft Lemon</option>
-              <option value="#CCFF90">Mint Green</option>
-              <option value="#A7FFEB">Teal</option>
-              <option value="#CBF0F8">Sky Blue</option>
-              <option value="#AECBFA">Periwinkle Blue</option>
-              <option value="#D7AEFB">Lavender</option>
-              <option value="#FDCFE8">Soft Pink</option>
-              <option value="#E6C9A8">Warm Sand</option>
-              <option value="#E8EAED">Light Gray</option>
-              <option value="#FFD180">Peach</option>
-              <option value="#B9F6CA">Pastel Green</option>
-              <option value="#FF8A80">Salmon</option>
-            </select>
-          </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-semibold uppercase tracking-wide text-stone-800/60">
+                  {getColorLabel(color)}
+                </span>
+                <span className="text-[11px] font-medium text-stone-800/60">
+                  Just now
+                </span>
+              </div>
 
-          <button type="submit" disabled={isSubmitting}>
-            {isSubmitting ? "Saving..." : "Create note"}
-          </button>
-        </form>
+              <h2 className="mt-3 break-words text-xl font-bold leading-snug text-stone-900">
+                {title.trim() || "Your note title"}
+              </h2>
+
+              <p className="mt-3 min-h-[120px] whitespace-pre-wrap break-words text-sm leading-relaxed text-stone-800/85">
+                {content.trim() ||
+                  "Start typing to preview how your note card will look on your board."}
+              </p>
+
+              <div className="mt-5 flex flex-wrap gap-1.5 border-t border-stone-900/10 pt-4">
+                {previewTags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="rounded-md bg-stone-900/10 px-2.5 py-0.5 text-xs font-semibold capitalize text-stone-800"
+                  >
+                    #{tag}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </aside>
+        </div>
       </main>
     </div>
-  );
-};
+  )
+}
 
-export default Create;
+export default Create
