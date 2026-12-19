@@ -112,23 +112,23 @@ const Profile = () => {
               <div className="h-24 bg-gradient-to-r from-stone-900 via-stone-800 to-stone-900 sm:h-28" />
 
               <div className="px-6 pb-7 sm:px-8">
-                <div className="-mt-12 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-                  <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
-                    <span className="flex h-24 w-24 shrink-0 items-center justify-center rounded-3xl border-4 border-white bg-amber-300 font-display text-3xl font-extrabold text-stone-900 shadow-md">
+                <div className="flex flex-col gap-4 pt-3 sm:flex-row sm:items-start sm:justify-between sm:pt-4">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-5">
+                    <span className="-mt-14 flex h-24 w-24 shrink-0 items-center justify-center rounded-3xl border-4 border-white bg-amber-300 font-display text-3xl font-extrabold text-stone-900 shadow-md sm:-mt-16">
                       {avatarLetter}
                     </span>
-                    <div className="pb-1">
-                      <h2 className="text-2xl font-extrabold tracking-tight text-stone-900">
+                    <div className="min-w-0 pt-0.5">
+                      <h2 className="truncate text-2xl font-extrabold tracking-tight text-stone-900">
                         {profileUser.username}
                       </h2>
-                      <p className="inline-flex items-center gap-1.5 text-sm text-stone-500">
-                        <Mail className="h-4 w-4" />
-                        {profileUser.email}
+                      <p className="mt-1 inline-flex items-center gap-1.5 text-sm text-stone-500">
+                        <Mail className="h-4 w-4 shrink-0" />
+                        <span className="truncate">{profileUser.email}</span>
                       </p>
                     </div>
                   </div>
 
-                  <span className="inline-flex items-center gap-1.5 self-start rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200 sm:self-auto">
+                  <span className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200 sm:mt-1">
                     <ShieldCheck className="h-3.5 w-3.5" />
                     Protected account
                   </span>
