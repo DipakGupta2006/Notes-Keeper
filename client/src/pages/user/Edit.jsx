@@ -12,6 +12,7 @@ import {
   Tag,
 } from "lucide-react"
 import AppNavbar from "../../components/AppNavbar"
+import LoadingScreen from "../../components/LoadingScreen"
 import { useAuth } from "../../context/AuthContext"
 import { useToast } from "../../context/ToastContext"
 import api from "../../api/axiosInstance"
@@ -113,11 +114,7 @@ const Edit = () => {
   }
 
   if (authLoading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-[#FAF9F6] text-stone-600">
-        <p className="text-sm font-medium">Loading your workspace...</p>
-      </div>
-    )
+    return <LoadingScreen message="Loading your workspace..." />
   }
 
   if (!user) {

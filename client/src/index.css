@@ -61,9 +61,41 @@
   animation: toast-in 0.22s ease-out;
 }
 
+/* Smooth page enter transition between routes */
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-enter {
+  animation: page-enter 0.24s ease-out;
+}
+
+/* Indeterminate loading bar for branded LoadingScreen */
+@keyframes loading-bar-slide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+.loading-bar-slide {
+  animation: loading-bar-slide 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-float-slow,
-  .toast-enter {
+  .toast-enter,
+  .page-enter,
+  .loading-bar-slide {
     animation: none;
   }
 }

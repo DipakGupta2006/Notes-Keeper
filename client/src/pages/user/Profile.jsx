@@ -11,6 +11,7 @@ import {
   ShieldCheck,
 } from "lucide-react"
 import AppNavbar from "../../components/AppNavbar"
+import LoadingScreen from "../../components/LoadingScreen"
 import api from "../../api/axiosInstance"
 import { useAuth } from "../../context/AuthContext"
 
@@ -49,11 +50,7 @@ const Profile = () => {
   }, [accessToken, authLoading])
 
   if (authLoading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-[#FAF9F6] text-stone-600">
-        <p className="text-sm font-medium">Loading your workspace...</p>
-      </div>
-    )
+    return <LoadingScreen message="Loading your workspace..." />
   }
 
   if (!user) {

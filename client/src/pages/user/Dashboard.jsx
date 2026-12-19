@@ -12,6 +12,7 @@ import {
 import { useAuth } from "../../context/AuthContext"
 import api from "../../api/axiosInstance"
 import AppNavbar from "../../components/AppNavbar"
+import LoadingScreen from "../../components/LoadingScreen"
 
 const Dashboard = () => {
   const { user, accessToken, loading: authLoading } = useAuth()
@@ -49,11 +50,7 @@ const Dashboard = () => {
   }, [accessToken, authLoading])
 
   if (authLoading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-[#FAF9F6] text-stone-600">
-        <p className="text-sm font-medium">Loading your workspace...</p>
-      </div>
-    )
+    return <LoadingScreen message="Loading your workspace..." />
   }
 
   if (!user) {
